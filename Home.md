@@ -32,35 +32,35 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 
 1️⃣ Introducción
 
-- [[Resumen General](https://claude.ai/chat/wiki/Resumen-General-Conectividad)](wiki/Resumen-General-Conectividad)
-- [[Relación con el Challenge](https://claude.ai/chat/wiki/Relaci%C3%B3n-con-el-Challenge)](wiki/Relación-con-el-Challenge)
+- [Resumen General](wiki/Resumen-General)
+- [Relación con el Challenge](wiki/Relación-con-el-Challenge)
 
 2️⃣ Diseño del Componente de Conectividad
 
-- [[Tipo de Red y Justificación](https://claude.ai/chat/wiki/Tipo-de-Red-y-Justificaci%C3%B3n)](wiki/Tipo-de-Red-y-Justificación)
-- [[Protocolos de Red](https://claude.ai/chat/wiki/Protocolos-de-Red)](wiki/Protocolos-de-Red)
-- [[Esquema de Tópicos MQTT](https://claude.ai/chat/wiki/Esquema-de-T%C3%B3picos-MQTT)](wiki/Esquema-de-Tópicos-MQTT)
-- [[Diagrama del Ecosistema IoT](https://claude.ai/chat/wiki/Diagrama-del-Ecosistema-IoT)](wiki/Diagrama-del-Ecosistema-IoT)
-- [[Direccionamiento de Red](https://claude.ai/chat/wiki/Direccionamiento-de-Red)](wiki/Direccionamiento-de-Red)
+- [Tipo de Red y Justificación](wiki/Tipo-de-Red-y-Justificación)
+- [Protocolos de Red](wiki/Protocolos-de-Red)
+- [Esquema de Tópicos MQTT](wiki/Esquema-de-Tópicos-MQTT)
+- [Diagrama del Ecosistema IoT](wiki/Diagrama-del-Ecosistema-IoT)
+- [Direccionamiento de Red](wiki/Direccionamiento-de-Red)
 
 3️⃣ Validación en Cisco Packet Tracer
 
-- [[Componentes Utilizados](https://claude.ai/chat/wiki/Componentes-Utilizados)](wiki/Componentes-Utilizados)
-- [[Configuración Paso a Paso](https://claude.ai/chat/wiki/Configuraci%C3%B3n-Paso-a-Paso)](wiki/Configuración-Paso-a-Paso)
-- [[Código Fuente de los Nodos](https://claude.ai/chat/wiki/C%C3%B3digo-Fuente-de-los-Nodos)](wiki/Código-Fuente-de-los-Nodos)
-- [[Evidencias de Funcionamiento](https://claude.ai/chat/wiki/Evidencias-de-Funcionamiento)](wiki/Evidencias-de-Funcionamiento)
+- [Componentes Utilizados](wiki/Componentes-Utilizados)
+- [Configuración Paso a Paso](wiki/Configuración-Paso-a-Paso)
+- [Código Fuente de los Nodos](wiki/Código-Fuente-de-los-Nodos)
+- [Evidencias de Funcionamiento]=(wiki/Evidencias-de-Funcionamiento)
 
-4️⃣ [[Retos y Troubleshooting](https://claude.ai/chat/wiki/Retos-y-Troubleshooting)](wiki/Retos-y-Troubleshooting)
+4️⃣ [Retos y Troubleshooting](wiki/Retos-y-Troubleshooting)
 
-5️⃣ [[Limitaciones y Simplificaciones del Modelo](https://claude.ai/chat/wiki/Limitaciones-y-Simplificaciones)](wiki/Limitaciones-y-Simplificaciones)
+5️⃣ [Limitaciones y Simplificaciones del Modelo](wiki/Limitaciones-y-Simplificaciones)
 
-6️⃣ [[Conclusiones](https://claude.ai/chat/wiki/Conclusiones-Conectividad)](wiki/Conclusiones-Conectividad)
+6️⃣ [Conclusiones](wiki/Conclusiones-Conectividad)
 
-7️⃣ [[Uso de la IA](https://claude.ai/chat/wiki/Uso-de-la-Inteligencia-Artificial-Conectividad)](wiki/Uso-de-la-Inteligencia-Artificial-Conectividad)
+7️⃣ [Uso de la IA](wiki/Uso-de-la-Inteligencia-Artificial)
 
-8️⃣ [[Video de la Validación](https://claude.ai/chat/wiki/Video-%E2%80%90-Validaci%C3%B3n-de-Conectividad)](wiki/Video-%E2%80%90-Validación-de-Conectividad)
+8️⃣ [Video de la Validación]
 
-9️⃣ [[Referencias](https://claude.ai/chat/wiki/Referencias-Conectividad)](wiki/Referencias-Conectividad)
+9️⃣ [Referencias](wiki/Referencias)
 
 ## Nodos de la Red
 
