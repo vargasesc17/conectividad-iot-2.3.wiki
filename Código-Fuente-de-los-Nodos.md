@@ -4,110 +4,184 @@ Cada nodo ejecuta un programa en Python 2 sobre la MCU-PT. El programa cumple tr
 
 El código es idéntico en los tres nodos salvo por una constante: la presión atmosférica, cuyo valor depende de la altitud del punto de monitoreo.
 
-## Código
+## Nodo Publicador
 
 ```python
 # ---------------------------------------------------------------
-# Nodo de monitoreo hidrico - Red Sabana Centro
-# Actividad de refuerzo #2.3 - Conectividad en IoT
+# Nodo de monitoreo hidrico - Cliente MQTT
+# Red Sabana Centro - Actividad de refuerzo #2.3
 #
-# Publica cinco variables ambientales hacia la plataforma IoT
-# mediante el cliente IoE de Packet Tracer (MQTT).
+# Publica cinco variables ambientales hacia el broker MQTT
+# siguiendo el esquema de topicos sabanacentro/<punto>/<variable>
 # ---------------------------------------------------------------
 
-from time import *
-from ioeclient import *
+import mqttclient
 import random
+from time import *
 
-# ---------------------------------------------------------------
-# Rangos de las variables ambientales
-#
-# Basados en los promedios climatologicos del IDEAM para los
-# municipios de Sabana Centro (2.550-3.000 msnm) y en el calculo
-# barometrico estandar para la altitud del sitio.
+# --- Configuracion del nodo -------------------------------------
+
+BROKER    = "192.168.1.102"
+USUARIO   = "admin-sabana"
+CLAVE     = "sabana123"
+PUNTO     = "neusa"          # cambiar por cogua / tomine
+QOS       = "0"
+INTERVALO = 10000            # ms entre ciclos de publicacion
+
+# --- Rangos de las variables ------------------------------------
+# Basados en promedios climatologicos IDEAM para Sabana Centro
+# y calculo barometrico estandar para la altitud del sitio.
 # Ver seccion de Referencias.
-#
-# NOTA: Packet Tracer no incluye sensor de presion atmosferica y
-# su modelo de ambiente simulado no genero lecturas utilizables
-# durante las pruebas. Los valores se componen en el nodo dentro
-# de los rangos documentados. El objetivo de esta actividad es
-# validar la conectividad MQTT, no la instrumentacion fisica,
-# que se valida en el prototipo del Challenge.
-# ---------------------------------------------------------------
 
-TEMP_AMBIENTE_MIN, TEMP_AMBIENTE_MAX = 9.0, 20.0    # °C
-HUMEDAD_MIN,       HUMEDAD_MAX       = 85.0, 90.0   # %
-TEMP_AGUA_MIN,     TEMP_AGUA_MAX     = 8.0, 13.0    # °C
-LUZ_MIN,           LUZ_MAX           = 0.0, 100000.0  # lux
+TEMP_AMBIENTE_MIN, TEMP_AMBIENTE_MAX = 9.0, 20.0
+HUMEDAD_MIN,       HUMEDAD_MAX       = 85.0, 90.0
+TEMP_AGUA_MIN,     TEMP_AGUA_MAX     = 8.0, 13.0
+LUZ_MIN,           LUZ_MAX           = 0.0, 100000.0
+PRESION_KPA = 70.0           # ~3.000 msnm (Neusa)
 
-# Constante por sitio: presion atmosferica segun altitud
-# Neusa (~3.000 msnm): 70.0 kPa
-# Cogua / Tomine (~2.600 msnm): 74.0 kPa
-PRESION_KPA = 70.0
+# --- Callbacks --------------------------------------------------
+# Sin CLI.exit(): el nodo publica de forma autonoma y no debe
+# terminar la ejecucion tras cada operacion.
 
-# Intervalo entre publicaciones (milisegundos)
-INTERVALO_MS = 10000
+def on_connect(status, msg, packet):
+	print "[CONNECT] " + str(status) + ": " + str(msg)
 
+def on_publish(status, msg, packet):
+	print "[PUBLISH] " + str(status) + ": " + str(msg)
+
+def on_disconnect(status, msg, packet):
+	print "[DISCONNECT] " + str(status) + ": " + str(msg)
+
+# --- Logica del nodo --------------------------------------------
 
 def valorAleatorio(minimo, maximo):
-    """Genera un valor dentro del rango documentado para la variable."""
-    return round(random.uniform(minimo, maximo), 2)
+	return round(random.uniform(minimo, maximo), 2)
 
+def topico(variable):
+	return "sabanacentro/" + PUNTO + "/" + variable
 
-def declararEstados():
-    """
-    Registra ante la plataforma las variables que este nodo reporta.
-    El orden de esta lista define el orden esperado por reportStates().
-    """
-    IoEClient.setup({
-        "type": "Estacion Hidrica",
-        "states": [
-            {"name": "temp_ambiente", "type": "number", "unit": "C"},
-            {"name": "humedad",       "type": "number", "unit": "%"},
-            {"name": "temp_agua",     "type": "number", "unit": "C"},
-            {"name": "luz",           "type": "number", "unit": "lux"},
-            {"name": "presion",       "type": "number", "unit": "kPa"}
-        ]
-    })
+def publicarLectura():
+	mqttclient.publish(topico("temp_ambiente"),
+		str(valorAleatorio(TEMP_AMBIENTE_MIN, TEMP_AMBIENTE_MAX)), QOS)
+	delay(500)
 
+	mqttclient.publish(topico("humedad"),
+		str(valorAleatorio(HUMEDAD_MIN, HUMEDAD_MAX)), QOS)
+	delay(500)
 
-def componerLectura():
-    """Devuelve la lista de valores en el orden declarado en setup()."""
-    return [
-        valorAleatorio(TEMP_AMBIENTE_MIN, TEMP_AMBIENTE_MAX),
-        valorAleatorio(HUMEDAD_MIN, HUMEDAD_MAX),
-        valorAleatorio(TEMP_AGUA_MIN, TEMP_AGUA_MAX),
-        valorAleatorio(LUZ_MIN, LUZ_MAX),
-        PRESION_KPA
-    ]
+	mqttclient.publish(topico("temp_agua"),
+		str(valorAleatorio(TEMP_AGUA_MIN, TEMP_AGUA_MAX)), QOS)
+	delay(500)
 
+	mqttclient.publish(topico("luz"),
+		str(valorAleatorio(LUZ_MIN, LUZ_MAX)), QOS)
+	delay(500)
+
+	mqttclient.publish(topico("presion"),
+		str(PRESION_KPA), QOS)
 
 def main():
-    declararEstados()
+	mqttclient.init()
+	mqttclient.onConnect(on_connect)
+	mqttclient.onPublish(on_publish)
+	mqttclient.onDisconnect(on_disconnect)
 
-    while True:
-        IoEClient.reportStates(componerLectura())
-        delay(INTERVALO_MS)
+	mqttclient.connect(BROKER, USUARIO, CLAVE)
+	delay(5000)   # margen para completar CONNECT / CONNACK
 
+	while True:
+		publicarLectura()
+		delay(INTERVALO)
 
 if __name__ == "__main__":
-    main()
+	main()
 ```
 
 ## Explicación de los componentes
 
-### `declararEstados()`
+### `topico(variable)`
 
-Ejecutada una sola vez al iniciar, informa a la plataforma qué tipo de dispositivo es el nodo y qué variables expondrá. Cada estado se declara con tres atributos: nombre, tipo de dato y unidad de medida. La plataforma utiliza esta declaración para construir la vista del dispositivo en el tablero.
+Construye la cadena completa del tópico a partir del identificador del punto y el nombre de la variable, materializando el esquema jerárquico documentado. Cambiar la constante PUNTO reubica todas las publicaciones del nodo bajo su propia rama, sin tocar el resto del programa.
 
-Los nombres de los estados corresponden al último nivel del esquema de tópicos documentado (temp_ambiente, humedad, temp_agua, luz, presion), de modo que la equivalencia entre diseño e implementación sea directa.
+### `publicarLectura()` 
 
-### `componerLectura()`
+Publica las cinco variables en tópicos independientes. La pausa de 500 ms entre publicaciones evita que los envíos se solapen sobre el mismo socket TCP y hace más legible la captura del tráfico en modo Simulation.
 
-Devuelve una lista con los valores de las cinco variables. El orden de esta lista debe coincidir exactamente con el orden de la lista states declarada en setup(). Es la restricción más frágil del código: no hay correspondencia por nombre, solo por posición, de modo que intercambiar dos elementos produciría publicaciones con valores asignados a la variable equivocada sin generar ningún error.
+### `main()` 
 
-### `main()`
-
-Declara los estados y entra en un bucle indefinido que publica y espera. El intervalo de diez segundos es un valor de conveniencia para la demostración: permite observar la actualización de valores durante el video sin esperas prolongadas. Un despliegue real emplearía intervalos considerablemente mayores —del orden de minutos— dado que las variables monitoreadas cambian lentamente y cada transmisión consume batería.
+Inicializa el cliente, registra los callbacks, establece la conexión con el broker y entra en el bucle de publicación. La espera de cinco segundos tras connect() da margen a que se complete el intercambio CONNECT/CONNACK; publicar antes de recibir la confirmación produce el error Not connected to broker.
 
 Ahora, la diferencia por nodo fue el valor de la presión atmosférica, ya que depende de la altura (en msnm) a la que está ese embalse. En el embalse de Neusa, que está a ~3000 msnm, se estableció una presión de 70.0 kPa. En el embalse de Cogua y Tominé, en cambio, se estableció una de 74.0 kPa, debido a que su altura es ~2600 msnm.
+
+## Tablero Suscriptor
+
+En el PC de las autoridades, la plantilla se emplea sin modificar su lógica Python: la aplicación se usa en modo interactivo para conectarse al broker y suscribirse. Lo que sí se modificó es su interfaz gráfica, para presentar los valores de forma legible.
+
+La plantilla original muestra cada mensaje recibido como una línea JSON cruda, lo que resulta poco práctico para un tablero de monitoreo: quince variables llegando cada diez segundos producen un flujo continuo de texto donde el valor actual de cada punto se pierde entre las lecturas anteriores.
+
+La modificación sustituye la función `message_received()` del archivo `[gui]script.js` por una versión que descompone el tópico recibido y actualiza una tabla de monitoreo.
+
+```javascript
+var SITIOS = ["neusa", "cogua", "tomine"];
+var VARIABLES = ["temp_ambiente", "humedad", "temp_agua", "luz", "presion"];
+var UNIDADES = {
+	"temp_ambiente": "°C",
+	"humedad": "%",
+	"temp_agua": "°C",
+	"luz": "lux",
+	"presion": "kPa"
+};
+
+function crearTablero() {
+	if ($("#tablero").length > 0) { return; }
+
+	var html = "<div class='panel panel-default' id='tablero'>";
+	html += "<div class='panel-heading'>Tablero de Monitoreo Hídrico</div>";
+	html += "<div class='panel-body'><table class='table'>";
+	html += "<tr><th>Variable</th>";
+
+	for (var i = 0; i < SITIOS.length; i++) {
+		html += "<th>" + SITIOS[i].toUpperCase() + "</th>";
+	}
+	html += "</tr>";
+
+	for (var v = 0; v < VARIABLES.length; v++) {
+		html += "<tr><td>" + VARIABLES[v] + "</td>";
+		for (var s = 0; s < SITIOS.length; s++) {
+			html += "<td id='celda-" + SITIOS[s] + "-" + VARIABLES[v] + "'>—</td>";
+		}
+		html += "</tr>";
+	}
+
+	html += "</table></div></div>";
+	$("#messagesPanel").before(html);
+	$("#tablero td, #tablero th").css("color", "#fff");
+}
+
+function message_received(data) {
+	crearTablero();
+
+	var partes = data.topic.split("/");
+	if (partes.length === 3) {
+		var sitio = partes[1];
+		var variable = partes[2];
+		var unidad = UNIDADES[variable] || "";
+		$("#celda-" + sitio + "-" + variable).text(data.payload + " " + unidad);
+	}
+
+	$("#messagesPanelBody").append("<samp class=\"message\"></samp><br>");
+	$(".message").last().text(JSON.stringify(data));
+}
+```
+
+### Funcionamiento
+
+Funcionamiento
+
+La tabla se construye una sola vez, al llegar el primer mensaje, con las variables como filas y los puntos de monitoreo como columnas. Cada celda recibe un identificador derivado de la combinación punto–variable.
+
+Al recibir un mensaje, la función descompone su tópico en sus tres niveles. El segundo nivel identifica el punto de monitoreo y el tercero la variable, lo que permite localizar la celda correspondiente y actualizarla con el valor y su unidad. Los puntos que aún no han publicado muestran un guión.
+
+Esta correspondencia directa entre la estructura del tópico y la estructura de la tabla ilustra el valor práctico de un esquema jerárquico bien diseñado: la organización de los datos en la interfaz se deriva del propio tópico, sin necesidad de metadatos adicionales.
+
+La lista de mensajes en bruto se conserva debajo de la tabla, como registro del flujo recibido.
