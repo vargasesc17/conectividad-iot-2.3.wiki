@@ -25,13 +25,21 @@ Su característica principal es el modelo publicación/suscripción, que desacop
 
 ### Implementación en el sistema
 
-Se definen 3 roles en la arquitectura:
+Packet Tracer incluye una implementación completa de MQTT 3.1.1, disponible como plantillas de proyecto tanto para el broker como para los clientes. La validación se realizó sobre esta implementación nativa, no sobre una abstracción del simulador.
 
-- **Publicadores:** Estos son los nodos de monitoreo. Cada nodo establece una conexión con el broker al iniciar, y en cada ciclo de medición, publica el valor de sus cinco variables en los tópicos correspondientes a su ubicación. Los nodos solo publican: no se suscriben a nada en la configuración actual.
-- **Broker:** Es la plataforma IoT. Aloja el servicio que recibe todas las publicaciones, las almacena y las distribuye a los suscriptores. Es el único componente que conoce simultáneamente a todos los nodos y a todos los consumidores.
-- **Suscriptor:** Es el tablero de control. Se suscribe para recibir las actualizaciones de las mediciones y notificarlas a las autoridades locales y demás.
+Esto permite verificar en la práctica las características descritas en esta sección:
 
-Es importante aclarar que este protocolo también permite comunicación bidireccional, por lo que el tablero de control podría enviarle señales a los nodos, habilitando acciones remotas como desactivar una alarma física, forzar una lectura inmediata o ajustar el intervalo de publicación. Esta capacidad existe en la arquitectura y se documenta como trabajo futuro, no como funcionalidad validada.
+| Característica | Implementación |
+| :-- | :-- |
+| Puerto | 1883 (estándar MQTT sin cifrado) |
+| Versión del protocolo | 3.1.1, declarada en el paquete CONNECT |
+| Paquetes de control | CONNECT, CONNACK, PUBLISH, PUBACK, PUBREC, PUBREL, PUBCOMP, SUBSCRIBE, SUBACK, UNSUBSCRIBE, UNSUBACK, PINGREQ, PINGRESP, DISCONNECT |
+| Niveles de QoS | 0, 1 y 2, con sus respectivos flujos de confirmación |
+| Keepalive | 60 segundos, mediante PINGREQ/PINGRESP |
+
+Los nodos de esta red publican con QoS 0 (at most once), apropiado para telemetría periódica: la pérdida ocasional de una lectura no compromete el sistema, dado que se emite una nueva a los pocos segundos, y evita el tráfico adicional de confirmación que suponen los niveles superiores. Un sistema que requiriera garantía de entrega —el tópico de alerta, por ejemplo— emplearía QoS 1 o 2.
+
+El registro de eventos del broker y de los clientes permite observar el intercambio completo de paquetes, y en modo Simulation las PDUs MQTT son inspeccionables con el desglose de sus campos de control: tipo de paquete, nivel de QoS, indicadores DUP y RETAIN, y longitud restante.
 
 ## HTTP
 
@@ -45,6 +53,16 @@ HTTP cubre el último tramo, entre la plataforma y el observador humano. Las aut
 
 ## Consideraciones de seguridad
 
-La implementación validada utiliza autenticación por usuario y contraseña para el registro de los nodos contra la plataforma, mecanismo que impide que un dispositivo no autorizado publique datos falsos en el sistema.
+La implementación emplea autenticación por usuario y contraseña a nivel del protocolo: cada cliente envía sus credenciales en el paquete CONNECT, y el broker responde con CONNACK indicando el resultado. Una conexión con credenciales inválidas o ausentes recibe el código de retorno 5 (Unauthorized) y es rechazada antes de poder publicar o suscribirse.
 
-Es importante señalar lo que la implementación actual no incluye: el tráfico MQTT viaja sin cifrar en el puerto 1883, y el acceso al tablero no emplea HTTPS. En un despliegue real sobre infraestructura pública, ambos tramos deberían protegerse con TLS —MQTT sobre 8883 y HTTPS para el tablero— dado que se trata de información que alimenta decisiones de racionamiento de agua, y su manipulación podría tener consecuencias sobre la población. Esta limitación se recoge en la sección correspondiente del documento.
+Este mecanismo impide que un dispositivo no autorizado inyecte lecturas falsas en el sistema o acceda a la telemetría de la red.
+
+Es importante señalar lo que la implementación no incluye:
+
+**El tráfico viaja sin cifrar.** El puerto 1883 no emplea TLS, de modo que las credenciales y los datos circulan en claro. Un atacante con acceso al medio podría capturarlas y suplantar a un nodo legítimo. Un despliegue real debería emplear MQTT sobre TLS en el puerto 8883.
+
+**Las credenciales son compartidas.** Los tres nodos y el tablero se autentican con el mismo usuario. El compromiso de un solo dispositivo en campo —físicamente accesible en un embalse, sin vigilancia permanente— entregaría acceso en nombre de cualquiera de ellos. Lo apropiado sería una credencial o certificado por dispositivo, con capacidad de revocación individual.
+
+**No hay control de autorización por tópico.** Cualquier cliente autenticado puede publicar en cualquier tópico y suscribirse a toda la jerarquía. Un broker de producción permite restringir, por credencial, qué tópicos puede leer o escribir cada cliente, de modo que un nodo comprometido no pudiera falsificar las lecturas de otro punto de monitoreo.
+
+Tratándose de información que alimenta decisiones sobre el abastecimiento de agua a la población, estas limitaciones son significativas y se recogen en la sección correspondiente del documento.
