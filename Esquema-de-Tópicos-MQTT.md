@@ -47,16 +47,29 @@ Publicar la alerta como un tópico independiente, en lugar de dejar que el table
 
 ## Implementación en Cisco Packet Tracer
 
-El esquema anterior constituye el diseño conceptual del sistema. Su implementación en el simulador presenta una particularidad que se va a mencionar a continuación.
+El esquema se implementó de forma literal. El cliente MQTT de Packet Tracer admite la cadena completa del tópico como parámetro de publicación, de modo que los nodos construyen y publican exactamente las rutas especificadas en este documento:
 
-Packet Tracer implementa MQTT a través de su modelo propio de **IoE** (Internet of Everything), en el que los dispositivos se registran contra un Registration Server y reportan estados con nombre. La biblioteca `ioeclient` disponible en los microcontroladores expone un método `setup()` que declara la lista de estados del dispositivo y un método `reportStates()` que los publica. El simulador gestiona internamente la construcción del tópico MQTT a partir del dispositivo y el estado, sin exponer al programador la cadena literal del tópico.
+```python
+def topico(variable):
+	return "sabanacentro/" + PUNTO + "/" + variable
+```
 
-Por tanto, no es posible escribir los tópicos de forma `/../../`, por lo que la correspondencia se conserva de la siguiente manera:
+Cada nodo publica sus cinco variables en tópicos independientes bajo su propia rama de la jerarquía. El identificador del punto de monitoreo es una constante del programa, lo que permite desplegar el mismo código en los tres nodos cambiando únicamente esa línea.
 
-| Elemento de diseño | Implementación en Packet Tracer |
-| :-- | :-- |
-| Nivel de región (`sabanacentro`) | Implícito en la plataforma (un único Registration Server) |
-| Nivel de punto (`neusa`) | Nombre del dispositivo registrado (`Nodo-Neusa`) |
-| Nivel de variable (`temp_ambiente`) | Nombre del estado declarado en `setup()` |
+### Validación de los comodines
 
-Los nombres de los estados en el código se eligieron idénticos a los del último nivel del esquema de tópicos (temp_ambiente, humedad, temp_agua, luz, presion), de modo que la equivalencia entre el diseño documentado y la implementación validada sea directa y verificable.
+El tablero de las autoridades se suscribe con el comodín multinivel: `sabanacentro/#`
+
+Una única suscripción basta para recibir las quince variables de los tres puntos de monitoreo. El registro de eventos del broker confirma el comportamiento esperado: un solo paquete SUBSCRIBE, su correspondiente SUBACK, y a partir de ahí la entrega al suscriptor de cada publicación de cualquier nodo de la red.
+
+Esto valida en la práctica la principal ventaja del esquema jerárquico: el tablero no necesita conocer cuántos nodos existen ni sus nombres. Incorporar un cuarto punto de monitoreo `—sabanacentro/sisga/...`, por ejemplo— no requiere modificar la suscripción del tablero, que lo recibiría automáticamente.
+
+Restricciones del cliente
+
+La implementación del protocolo valida los tópicos conforme a la especificación MQTT y rechaza:
+
+- Tópicos que comiencen con `$`, reservados para uso interno del broker.
+- El comodín # en posición distinta a la final.
+- Comodines en operaciones de publicación, que solo son válidos en suscripciones.
+
+Estas validaciones confirman que la implementación sigue el estándar y no una aproximación simplificada.
