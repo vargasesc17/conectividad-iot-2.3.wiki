@@ -2,7 +2,7 @@
 
 ## 1. Un solo problema, tres momentos de madurez
 
-Los tres documentos comparten el mismo problema de fondo: la crisis hídrica de la Sabana por el Fenómeno de El Niño, y la necesidad de un sistema IoT que combine variables físicas del agua (nivel/caudal) con variables meteorológicas (temperatura, humedad, radiación, presión) mediante lógica de fusión para emitir alertas tempranas. Lo que cambia entre los tres no es el problema, sino **qué tanto del sistema exige cada entrega y con qué nivel de exigencia técnica**:
+Nuestro challenge y esta actividad comparten el mismo problema de fondo: la crisis hídrica de la Sabana por el Fenómeno de El Niño, y la necesidad de un sistema IoT que combine variables físicas del agua (nivel/caudal) con variables meteorológicas (temperatura, humedad, radiación, presión) mediante lógica de fusión para emitir alertas tempranas. Lo que cambia entre nuestro challenge y este problema, sino **qué tanto del sistema exige cada entrega y con qué nivel de exigencia técnica**:
 
 - **Challenge #1** pidió un *prototipo* que midiera variables, aplicara una lógica de fusión mínima y notificara *in situ* (alarma física + visualización local), sin exigir explícitamente conectividad en red ni tablero remoto.
 - **Challenge #2** toma ese mismo sistema y lo **madura hacia un producto terminado**: exige carcasa de despliegue real, medición desde ISR o hilo separado, y el elemento nuevo clave un **tablero de control web embebido**, accesible solo dentro de la WLAN local, explícitamente **sin MQTT**.
