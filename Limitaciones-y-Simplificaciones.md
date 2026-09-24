@@ -8,6 +8,8 @@ En un despliegue real, Neusa, Cogua y Tominé están separados por varios kilóm
 
 Sin embargo, no hay impacto en la validación del flujo de datos. El comportamiento del protocolo MQTT, el registro de dispositivos y la consolidación en el tablero son idénticos en ambos escenarios, porque cada nodo publica de forma independiente. Lo que la simulación no reproduce son los efectos de cobertura desigual: variaciones de latencia, pérdida de paquetes o zonas sin señal en puntos remotos.
 
+A esto se suma la ausencia de control de autorización por tópico: cualquier cliente autenticado puede publicar en cualquier rama de la jerarquía. Un nodo comprometido podría falsificar las lecturas de otro punto de monitoreo publicando bajo su tópico. Los brokers de producción permiten restringir, por credencial, qué tópicos puede leer o escribir cada cliente.
+
 ### El enlace a la plataforma no atraviesa Internet
 
 En la simulación, el núcleo de red de operadora conecta con la plataforma a través de un switch en el mismo segmento.
@@ -51,6 +53,16 @@ La topología en estrella concentra todo el tráfico en un solo servidor. Si la 
 Los nodos conservarían su capacidad de alerta local —esa es una de las razones para procesar la lógica de fusión en el propio nodo—, pero la visión regional consolidada, que es el valor diferencial de la red, desaparecería por completo.
 
 **Mitigación en un despliegue real:** redundancia del broker, o una plataforma gestionada con garantías de disponibilidad.
+
+### El broker no persiste el histórico
+
+Un broker MQTT enruta mensajes; no los almacena. Entrega cada publicación a los suscriptores conectados en ese momento y la descarta. El tablero muestra, en consecuencia, únicamente el último valor recibido de cada variable desde que se conectó.
+
+Esto es correcto por diseño del protocolo, pero deja al sistema sin la capacidad que motiva la existencia misma de la red distribuida: analizar tendencias y comparar la evolución entre puntos de monitoreo. Detectar que el nivel de un embalse desciende más rápido de lo que las condiciones climáticas explican requiere series históricas, no valores instantáneos.
+
+Mitigación en un despliegue real: un suscriptor permanente que persista cada publicación en una base de datos de series temporales, sobre la cual operaría el tablero para las vistas históricas.
+
+El mecanismo de mensajes retenidos de MQTT mitiga parcialmente un problema relacionado —permite que un suscriptor reciba el último valor publicado en un tópico al conectarse, sin esperar a la siguiente publicación—, pero no constituye almacenamiento histórico: el broker retiene un solo mensaje por tópico. No se empleó en esta implementación.
 
 ### Tráfico no cifrado
 
