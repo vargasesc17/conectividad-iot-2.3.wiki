@@ -37,26 +37,26 @@ Este dispositivo es la frontera entre los dos segmentos y debe configurarse en a
 
 El acceso inalámbrico hacia los nodos es una capacidad integrada de la torre y no requiere módulo adicional; el módulo coaxial es únicamente para el enlace hacia el núcleo de red.
 
-### 1.3 Switch y Plataforma
+### 1.3 Switch y Servidores
 
 - Colocar el Switch-PT y conectarlo por Copper Straight-through a la interfaz Backbone del Central Office Server.
-- Colocar el Server-PT y conectarlo al switch.
+- Colocar el Server-PT que alojará el broker (Broker-MQTT) y conectarlo al switch.
 
-**Configuración del servidor:**
+Configuración del broker:
 
-_Config → INTERFACE → FastEthernet0:_
+_Config → INTERFACE → FastEthernet0_:
 
 - IP Configuration: Static
-- IPv4: 192.168.1.100
+- IPv4: 192.168.1.102
 - Máscara: 255.255.255.0
 
-_Config → GLOBAL → Settings:_
+_Config → GLOBAL → Settings_:
 
-- Default Gateway: 192.168.1.4
+- Default Gateway: `192.168.1.4`
 
-El campo de gateway no está en la interfaz sino en la configuración global del dispositivo. Omitirlo fue la causa de que los nodos no lograran registrarse pese a tener conectividad aparente.
+El campo de gateway no está en la interfaz sino en la configuración global del dispositivo. Omitirlo impide la comunicación con el segmento de campo, donde residen los nodos.
 
-### Equipo de las autoridades
+### 1.4. Equipo de las autoridades
 
 - Colocar un PC-PT, conectarlo al switch por Copper Straight-through.
 - Config → FastEthernet0: IP 192.168.1.101, máscara 255.255.255.0.
