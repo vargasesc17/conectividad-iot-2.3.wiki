@@ -48,7 +48,7 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 - [Componentes Utilizados](wiki/Componentes-Utilizados)
 - [Configuración Paso a Paso](wiki/Configuración-Paso-a-Paso)
 - [Código Fuente de los Nodos](wiki/Código-Fuente-de-los-Nodos)
-- [Evidencias de Funcionamiento]=(wiki/Evidencias-de-Funcionamiento)
+- [Evidencias de Funcionamiento](wiki/Evidencias-de-Funcionamiento)
 
 4️⃣ [Retos y Troubleshooting](wiki/Retos-y-Troubleshooting)
 
