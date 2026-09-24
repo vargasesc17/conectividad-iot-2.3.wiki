@@ -54,7 +54,7 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 
 5️⃣ [Limitaciones y Simplificaciones del Modelo](wiki/Limitaciones-y-Simplificaciones)
 
-6️⃣ [Conclusiones](wiki/Conclusiones-Conectividad)
+6️⃣ [Conclusiones](wiki/Conclusiones)
 
 7️⃣ [Uso de la IA](wiki/Uso-de-la-Inteligencia-Artificial)
 
