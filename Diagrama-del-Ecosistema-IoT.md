@@ -4,11 +4,10 @@ Hay 5 componentes principales en el sistema:
 - **Gateway:** Torre celular + servidor de central de operadora.
 - **Conectividad e Internet:** Backbone IP entre la central de operadora y la plataforma.
 - **Plataforma IoT:** Servidor con broker MQTT y almacenamiento de estados.
-- **Usuario Final / Observador:** Equipo de las autoridades con acceso al tablero vía HTTP.
-
+- **Usuario Final / Observador:** Tablero: cliente MQTT suscriptor en el equipo de las autoridades
 ## Imagen del Diagrama
 
-<img width="532" height="702" alt="diagrama-ecosistema" src="https://github.com/user-attachments/assets/7482f320-7d20-433b-95c4-5298084c33f6" />
+<img width="532" height="702" alt="diagrama-ecosistema" src="https://github.com/user-attachments/assets/dff91c25-3e97-4eff-b57c-ee5c22da20b1" />
 
 _Hecho en draw.io_
 
@@ -21,8 +20,10 @@ El flujo completo, desde la medición física hasta la decisión humana, atravie
 3. Publicación. El nodo publica sus estados por MQTT a través de su módulo de conectividad celular, en intervalos regulares.
 4. Agregación en el gateway. La torre celular recibe las transmisiones de los tres nodos y las concentra hacia el núcleo de la red de operadora, que actúa como frontera entre la red celular (172.16.1.0/24) y el backbone IP (192.168.1.0/24).
 5. Transporte. El tráfico agregado viaja por el backbone hasta la plataforma.
-6. Recepción y almacenamiento. El broker recibe las publicaciones, actualiza el estado de cada dispositivo registrado y lo pone a disposición de los suscriptores.
-7. Visualización. Las autoridades consultan el tablero desde su navegador y ven el estado consolidado de los tres puntos críticos.
+6. Enrutamiento en el broker. El broker recibe cada publicación y la entrega a todos los clientes suscritos a un tópico que coincida con el del mensaje. No almacena los valores ni los interpreta: su única función es distribuir.
+7. Visualización. El tablero, suscrito con el comodín `sabanacentro/#`, recibe las publicaciones de los tres nodos, descompone cada tópico para identificar su punto de monitoreo y su variable, y actualiza la celda correspondiente de la tabla que consultan las autoridades.
+
+Previo a este flujo, en la puesta en marcha del sistema, ocurre un intercambio de establecimiento: cada cliente se autentica contra el broker mediante CONNECT/CONNACK, y el tablero declara su interés mediante SUBSCRIBE/SUBACK. Una vez establecido, el flujo de telemetría opera de forma continua sobre las conexiones persistentes.
 
 ## Relación entre el diagrama y el diseño de red 
 
