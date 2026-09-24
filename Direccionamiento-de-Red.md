@@ -2,7 +2,7 @@
 
 La red se organiza en dos segmentos lógicos, separados por el servidor de central de operadora, que es el único dispositivo con presencia en ambos:
 
-| **Segmento** | **Rango* | **Máscara** | **Propósito** |
+| **Segmento** | **Rango** | **Máscara** | **Propósito** |
 | :-- | :-- | :-- | :-- |
 | Red de Campo | `172.16.1.0/24` | `255.255.255.0` | Nodos de monitoreo desplegados en los puntos críticos |
 | Red de infraestructura | `192.168.1.0/24` | `255.255.255.0` | Plataforma IoT y acceso de las autoridades |
