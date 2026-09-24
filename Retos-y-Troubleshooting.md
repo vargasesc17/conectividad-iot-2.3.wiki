@@ -55,3 +55,14 @@ Se descartaron sucesivamente las causas posibles:
 Por tanto, se tuvieron que generar los valores de las cinco variables en el código de cada nodo, dentro de los rangos documentados con fuentes climatológicas del IDEAM para la región.
 
 La decisión se fundamenta en el alcance de la actividad: el objeto de validación es el componente de conectividad —que los datos viajen desde los nodos hasta el tablero a través del ecosistema diseñado—, no la instrumentación física, que se valida en el prototipo real del Challenge. Con valores en cero, el sistema de conectividad habría quedado igualmente demostrado, pero sin evidencia visible de actualización en el tablero.
+
+## Reto 6 - Pérdida de la configuración del broker
+
+El usuario autorizado del broker desaparecía de forma aparentemente espontánea, provocando el rechazo de clientes que antes se conectaban sin problema.
+
+La primera hipótesis fue que el estado se perdía al reiniciarse el script, dado que reside en memoria. Sin embargo, se verificó que el proyecto seguía en ejecución y el servicio habilitado.
+
+Una segunda observación resultó más reveladora: el comando mqttbroker display-all-events, ejecutado desde la línea de comandos del servidor, devolvía un registro vacío pese a que el broker había atendido decenas de publicaciones. La explicación más consistente es que cada invocación por CLI instancia una copia independiente del script, con su propio estado en memoria, de modo que los usuarios añadidos por esa vía no afectan a la instancia que atiende las conexiones.
+
+Se concluyó que había que realizar toda la configuración del broker desde su interfaz gráfica, verificando que las credenciales aparezcan en la tabla de usuarios autorizados antes de conectar los clientes.
+
