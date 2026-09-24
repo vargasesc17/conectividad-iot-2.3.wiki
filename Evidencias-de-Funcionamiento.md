@@ -51,3 +51,36 @@ Los tópicos corresponden literalmente al esquema jerárquico documentado, y los
 - Event Log: el flujo de paquetes CONNECT, CONNACK, SUBSCRIBE, SUBACK y PUBLISH.
 
 <img width="1129" height="387" alt="Screenshot 2026-09-24 at 10 30 44" src="https://github.com/user-attachments/assets/3903a267-a9f7-4d45-abd1-e9478c24e528" />
+<img width="1136" height="250" alt="Screenshot 2026-09-24 at 10 32 28" src="https://github.com/user-attachments/assets/51615c8f-781c-44af-861b-29a8198b479e" />
+<img width="1160" height="438" alt="Screenshot 2026-09-24 at 10 34 22" src="https://github.com/user-attachments/assets/3bc2a7c6-4740-42b7-88da-f5ba2cccee8b" />
+
+## Suscripción mediante comodín
+
+**Objetivo:** validar que una única suscripción con comodín multinivel entrega al tablero las publicaciones de todos los nodos.
+
+**Procedimiento:* suscripción del tablero al tópico sabanacentro/# y observación de los mensajes recibidos.
+
+**Resultado observado**
+
+```json
+{"topic":"sabanacentro/neusa/temp_ambiente","payload":"17.63"}
+{"topic":"sabanacentro/neusa/humedad","payload":"89.54"}
+{"topic":"sabanacentro/neusa/temp_agua","payload":"11.33"}
+{"topic":"sabanacentro/neusa/luz","payload":"97208.81"}
+{"topic":"sabanacentro/neusa/presion","payload":"70.0"}
+```
+
+El tablero recibe las publicaciones de los tres puntos de monitoreo sin haber declarado ninguno de ellos explícitamente, lo que confirma el funcionamiento del comodín y valida la propiedad de escalabilidad del esquema: un nuevo punto de monitoreo sería recibido automáticamente, sin modificar la suscripción.
+
+<img width="1157" height="371" alt="Screenshot 2026-09-24 at 10 36 48" src="https://github.com/user-attachments/assets/891f47fe-0507-4533-b378-865fe5e947b2" />
+
+## Tablero de Monitoreo consolidado
+
+**Objetivo:** comprobar que el sistema presenta a las autoridades el estado de los tres puntos críticos de forma legible y actualizada.
+
+**Resultado observado:** la tabla muestra las cinco variables en filas y los tres puntos de monitoreo en columnas, con el último valor recibido de cada combinación y su unidad correspondiente. Los valores se actualizan conforme llegan las publicaciones, con la periodicidad de diez segundos configurada en los nodos.
+
+Esta vista constituye la evidencia principal del sistema: es el resultado visible del recorrido completo del dato, desde la composición de la lectura en cada nodo hasta su presentación al usuario final, atravesando la red celular, el gateway, el backbone y el broker.
+
+<img width="1172" height="448" alt="Screenshot 2026-09-24 at 10 38 10" src="https://github.com/user-attachments/assets/c9fd3292-8fb3-4266-a0f1-b78c3dec091e" />
+
