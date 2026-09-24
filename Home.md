@@ -21,12 +21,12 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 | | Challenge #2 | Refuerzo #2.3 (esta actividad) |
 | :--- | :--- | :--- |
 | **Alcance** | Un dispositivo en un punto crítico | Red de 3 nodos distribuidos |
-| **Protocolo** | HTTP local (MQTT prohibido) | MQTT + HTTP |
-| **Tablero** | Servidor web embebido en el ESP32 | Plataforma IoT externa |
+| **Protocolo** | HTTP local (MQTT prohibido) | MQTT 3.1.1 |
+| **Tablero** | Servidor web embebido en el ESP32 | Cliente MQTT suscríptor |
 | **Red** | WLAN local de la alcaldía | Enlace celular (LPWAN) hacia la nube |
 | **Validación** | Prototipo físico | Simulación en Packet Tracer |
 
-> **Nota:** la restricción de "No MQTT / tablero local en la WLAN" aplica al prototipo entregable del Challenge, no a esta actividad de refuerzo, cuyo objetivo es aprender la conectividad completa de un sistema IoT.
+> **Nota:** la restricción de "No MQTT / tablero local en la WLAN" aplica al prototipo entregable del Challenge, no a esta actividad de refuerzo, cuyo objetivo es aprender la conectividad completa de un sistema IoT. Sobre el proceso de implementación, la actividad se desarrolló en dos etapas. La primera implementación se construyó sobre el modelo IoE de Packet Tracer, bajo el supuesto de que el simulador no ofrecía soporte directo de MQTT. Al identificarse posteriormente que sí incluye una implementación nativa y completa del protocolo, el sistema se migró a esa vía. Ambas etapas se documentan: la sección de Retos y Troubleshooting recoge el recorrido completo.
 
 ## Estructura del Documento
 
@@ -74,6 +74,6 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 
 | Integrante | Rol Principal | Actividades y Contribuciones Clave |
 | :--- | :--- | :--- |
-| **David Santiago Murcia Barrera** | *(por definir)* | *(por definir)* |
-| **Karol Briyith Esquivel Peña** | *(por definir)* | *(por definir)* |
-| **Carlos Andrés Vargas Escobar** | *(por definir)* | *(por definir)* |
+| **David Santiago Murcia Barrera** | Supervisión funcionamiento de MQTT | Supervisó el proceso hecho en Packet Tracer, verificando fuentes para saber si se estaba haciendo correctamente |
+| **Karol Briyith Esquivel Peña** | Documentación | Realizó partes de la Wiki documentando los procesos, troubleshooting y demás elementos dentro de la red. |
+| **Carlos Andrés Vargas Escobar** | Diseñador de la topología | Diseñó la topología y los protocolos de red y aplicación en Packet Tracer, verificando servidores, paneles de control, nodos, etc. |
