@@ -82,9 +82,34 @@ Los dispositivos no pueden registrarse sin una cuenta previamente creada en la p
 
 Las credenciales creadas quedan visibles en Services → IoT, en la tabla de usuarios.
 
+### 2.3 Crear el proyecto del broker
+
+En Broker-MQTT, pestaña Programming:
+
+- New → nombre del proyecto (por ejemplo, broker-mqtt).
+- Seleccionar Global Script Project (no Template).
+- Elegir MQTT Broker - (Python) del desplegable.
+- Create y luego Run.
+
+El proyecto incluye la implementación del protocolo (mqttbroker.py), el punto de entrada (main.py) y una interfaz gráfica completa. Al ejecutarlo, la aplicación queda instalada en el escritorio del dispositivo.
+
+### 2.4 Habilitar el servicio y crear el usuario
+
+Desde Desktop → MQTT Broker:
+
+- En la sección Service, activar el servicio.
+- En Authorized Users, introducir usuario y contraseña, y pulsar Add.
+- Verificar que las credenciales aparezcan en la tabla de usuarios autorizados.
+
+Estas credenciales son las que cada cliente enviará en su paquete CONNECT. El broker rechaza con código de retorno 5 (Unauthorized) cualquier conexión que no coincida.
+
+> Importante: la configuración del broker debe realizarse desde la interfaz gráfica. La línea de comandos del dispositivo ofrece comandos equivalentes (mqttbroker enable-service, mqttbroker add-user), pero se observó que opera sobre una instancia distinta del script, de modo que los cambios no afectan al broker en ejecución. El detalle se documenta en la sección de retos.
+
+El broker escucha en el puerto 1883, el estándar de MQTT sin cifrado.
+
 ## Fase 3 - Nodos de Monitoreo
 
-###3.1 Preparación del hardware
+### 3.1 Preparación del hardware
 
 1. Colocar una MCU-PT en el área de trabajo y renombrarla según su ubicación (Nodo-Neusa, Nodo-Cogua, Nodo-Tomine).
 2. En Physical: apagar la placa, insertar el módulo PT-IOT-NM-3G/4G, encender.
@@ -118,21 +143,45 @@ Este paso no se realiza por código: el destino del registro se configura en la 
 
 ### 3.4 Programación del nodo
 
-1. Pestaña Programming → New → Template: Empty - Python2 → nombrar el proyecto.
-2. Pegar el código documentado en la sección correspondiente, ajustando la constante de presión según la altitud del sitio.
-3. Pulsar Run.
+1. Pestaña Programming → New → nombre del proyecto.
+2. Seleccionar Global Script Project → MQTT Client - (Python) → Create.
+3. Abrir main.py y reemplazar su contenido por el código documentado en la sección correspondiente, ajustando dos constantes según el sitio:
+  - PUNTO: identificador del punto de monitoreo (neusa, cogua, tomine), que forma el segundo nivel del tópico.
+  - PRESION_KPA: presión atmosférica calculada para la altitud del sitio.
+4. Verificar que BROKER, USUARIO y CLAVE correspondan a la dirección del broker y a las credenciales creadas en la Fase 2.
+Run.
 
-El código debe permanecer en ejecución para que el nodo publique. Si se detiene, el nodo aparece registrado en la plataforma pero sin actualizar sus valores.
+## Fase 4 - Tablero de las Autoridades
 
-## Fase 4 - Verificación del sistema
+El tablero es un cliente MQTT suscrito a los tópicos de la red.
 
-Desde el _Desktop → Web Browser_ del PC de las autoridades, navegar a 192.168.1.100 e iniciar sesión.
+### 4.1 Crear el cliente suscriptor
 
-El sistema opera correctamente cuando:
+En PC-Autoridades, pestaña Programming:
 
-- Los tres nodos aparecen listados como dispositivos registrados.
-- Cada uno expone sus cinco variables.
-- Los valores se actualizan con la periodicidad configurada.
+- New → Global Script Project → MQTT Client - (Python) → Create.
+- Run (sin modificar el código: aquí se emplea la aplicación en modo interactivo).
 
-Validar desde el equipo de las autoridades y no desde el propio servidor comprueba que el tablero es alcanzable a través de la red, que es el requisito funcional del sistema.
+### 4.2 Personalizar la visualización
 
+El proyecto incluye una interfaz gráfica editable. Para presentar los datos de forma legible en lugar de mensajes JSON sucesivos, se modificó el archivo `[gui]script.js`, sustituyendo la función `message_received()` por una versión que descompone el tópico recibido (`sabanacentro/<punto>/<variable>`) y actualiza la celda correspondiente de una tabla de monitoreo, organizada por variable y punto de monitoreo.
+
+El código de esta modificación se incluye en los anexos.
+
+### 4.3 Conectar y suscribir
+
+Desde _Desktop → MQTT Client_:
+
+- Connection: introducir la dirección del broker (192.168.1.102) y las credenciales, y pulsar Connect.
+- Subscriptions: introducir el tópico sabanacentro/# y pulsar Subscribe.
+
+El comodín multinivel # suscribe al cliente a todos los tópicos de la jerarquía, de modo que recibe las cinco variables de los tres puntos de monitoreo con una única suscripción.
+
+### Fase 5 — Verificación del sistema
+
+El sistema opera correctamente cuando, con el broker y los tres nodos en ejecución:
+
+- La tabla del tablero muestra valores en las tres columnas, actualizándose con la periodicidad configurada.
+- La sección Clients de la interfaz del broker lista los cuatro clientes conectados (tres publicadores y un suscriptor).
+- La sección Subscriptions muestra la suscripción activa del tablero.
+- El Event Log del broker registra el flujo de paquetes CONNECT, CONNACK, SUBSCRIBE, SUBACK y PUBLISH.
