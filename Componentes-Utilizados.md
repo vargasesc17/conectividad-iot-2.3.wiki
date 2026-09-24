@@ -8,8 +8,8 @@
 | 1 | PT-CELL-NM-1CX | Módulo coaxial de la torre hacia el núcleo de red |
 | 1 | Central Office Server | Núcleo de la red de operadora: DHCP y frontera entre segmentos |
 | 1 | Switch-PT | Conmutación en el segmento de infraestructura |
-| 1 | Server-PT | Plataforma IoT: broker MQTT, Registration Server y tablero HTTP |
-| 1 | PC-PT | Equipo de las autoridades para acceso al tablero |
+| 2 | Server-PT (Broker-MQTT), otro Gateway | Plataforma IoT: broker MQTT |
+| 1 | PC-PT | Tablero: cliente MQTT suscriptor |
 | 12 | Sensores | Cuatro por nodo: dos de temperatura, uno de humedad, un fotosensor |
 
 ## Justificación de la selección de los componentes
@@ -34,8 +34,18 @@ El switch conmuta entre el núcleo de red, la plataforma y el equipo de las auto
 
 ### PC como el usuario final
 
-Se incorporó un equipo independiente para el acceso al tablero, en lugar de consultarlo desde el propio servidor. La razón es de fidelidad arquitectónica: el ecosistema IoT distingue explícitamente entre la plataforma y el observador, y validar el acceso desde un dispositivo separado comprueba que el tablero es efectivamente alcanzable a través de la red, no solo localmente.
+El equipo de las autoridades no es un mero visualizador: es un cliente MQTT de pleno derecho que se autentica contra el broker, emite su propia suscripción y recibe las publicaciones enrutadas hacia él.
+
+Se eligió un PC-PT y no un segundo servidor porque el rol de suscriptor no requiere servicios de red propios, y porque representa fielmente el escenario real: un equipo de escritorio en una oficina administrativa desde el cual se consulta el estado de los puntos de monitoreo.
+
+Su presencia en la topología permite además validar el ciclo completo de publicación/suscripción. Con solo publicadores, la demostración quedaría incompleta: se comprobaría que los mensajes llegan al broker, pero no que este los distribuye correctamente a quien se ha suscrito.
+
+### Server-PT
+
+El Server-PT genérico permite ejecutar Global Script Projects, mecanismo mediante el cual Packet Tracer provee la implementación del broker MQTT.
+
+Conviene precisar que el broker no es un servicio preconfigurado del dispositivo, como lo son HTTP o DHCP, sino una aplicación que se despliega sobre él: el proyecto incluye la implementación del protocolo, su punto de entrada y una interfaz gráfica de administración. Esto tiene una consecuencia operativa —el estado del broker reside en la memoria del script en ejecución— que se documenta en la sección de limitaciones.
 
 ## Sobre los sensores
 
-Los sensores conectados a cada nodo —dos de temperatura, uno de humedad y un fotosensor— reflejan la arquitectura de medición del sistema, pero no son la fuente de los valores publicados en la simulación. Packet Tracer no dispone de sensor de presión atmosférica, y su modelo de ambiente simulado no generó lecturas utilizables durante las pruebas, por lo que los valores se generan en el código de cada nodo dentro de los rangos documentados para la región. El detalle de esta decisión y su justificación se recogen en las secciones de retos y de limitaciones. Se incluyó en la topología para mantener la coherencia visual entre el diagrama y la arquitectura propuesta.
+Los sensores conectados a cada nodo —dos de temperatura, uno de humedad y un fotosensor— reflejan la arquitectura de medición del sistema, pero no son la fuente de los valores publicados en la simulación. Packet Tracer no dispone de sensor de presión atmosférica, y su modelo de ambiente simulado no generó lecturas utilizables durante las pruebas, por lo que los valores se componen en el código de cada nodo dentro de los rangos documentados para la región.
