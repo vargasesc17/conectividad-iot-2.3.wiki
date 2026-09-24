@@ -45,8 +45,3 @@ Vale la pena nombrar esta tensión explícitamente, porque evidencia apropiació
 
 Un equipo que entiende bien el reto debe poder explicar **por qué** cada restricción tiene sentido en su contexto: el tablero local en WLAN garantiza que las autoridades puedan monitorear el punto crítico incluso si se pierde la conectividad a Internet durante una emergencia (resiliencia local), mientras que la red MQTT de la Actividad 2.3 es la capa que permitiría, a futuro, centralizar la información de los municipios en riesgo extremo identificados por la CAR en el contexto del Challenge #2 — algo que un único tablero local nunca podría lograr por sí solo.
 
-## 5. Síntesis: los tres niveles del proyecto
-
-1. **Challenge #1 → diagnóstico.** Nodo único, fusión mínima, retroalimentación recibida (documentada en el Anexo de evaluación).
-2. **Challenge #2 → maduración del nodo.** Corrección de las deficiencias identificadas + tablero de control local embebido, sin MQTT, como producto terminado listo para instalar.
-3. **Actividad 2.3 → proyección de escalabilidad.** El mismo nodo replicado en una red de sensores inalámbrica (WSN) regional, con MQTT, gateway y plataforma en la nube, usada para sustentar la restricción de escalabilidad que quedó pendiente desde el Challenge #1.
