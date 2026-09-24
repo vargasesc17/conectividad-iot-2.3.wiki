@@ -1,7 +1,5 @@
 # Relación entre el Challenge y la Actividad de Conectividad (2.3)
 
-Aunque en la plataforma del curso aparecen como entregables separados, el **Challenge #1**, el **Challenge #2** y la **Actividad de refuerzo #2.3 (Conectividad en IoT)** no son proyectos independientes: son **tres cortes temporales y de alcance de un mismo proyecto**, el sistema IoT de monitoreo hídrico para la Sabana de Cundinamarca / Sabana Centro ante el Fenómeno de El Niño. A continuación se argumenta cómo se articulan.
-
 ## 1. Un solo problema, tres momentos de madurez
 
 Los tres documentos comparten el mismo problema de fondo: la crisis hídrica de la Sabana por el Fenómeno de El Niño, y la necesidad de un sistema IoT que combine variables físicas del agua (nivel/caudal) con variables meteorológicas (temperatura, humedad, radiación, presión) mediante lógica de fusión para emitir alertas tempranas. Lo que cambia entre los tres no es el problema, sino **qué tanto del sistema exige cada entrega y con qué nivel de exigencia técnica**:
