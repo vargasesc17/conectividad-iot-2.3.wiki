@@ -60,7 +60,7 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 
 8️⃣ [Video de la Validación]
 
-9️⃣ [Referencias](wiki/Referencias)
+9️⃣ [Anexos](wiki/Anexos)
 
 ## Nodos de la Red
 
