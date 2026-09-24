@@ -7,7 +7,7 @@ La red se organiza en dos segmentos lógicos, separados por el servidor de centr
 | Red de Campo | `172.16.1.0/24` | `255.255.255.0` | Nodos de monitoreo desplegados en los puntos críticos |
 | Red de infraestructura | `192.168.1.0/24` | `255.255.255.0` | Plataforma IoT y acceso de las autoridades |
 
-## Tabla de direcciónamiento
+## Tabla de direccionamiento
 
 | **Dispositivo** | **Interfaz** | **Dirección IP** | **Máscara** | **Gateway** | **Asignación** |
 | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -16,7 +16,7 @@ La red se organiza en dos segmentos lógicos, separados por el servidor de centr
 | Nodo-Tominé | 3G/4G Cell0 | `172.16.1.102` | `255.255.255.0` | 172.16.1.1` | DHCP |
 | Central Office Server | Cell Tower | `172.16.1.1` | `255.255.255.0` | –– | Estática |
 | Central Office Server | Cell Tower | `192.168.1.4` | `255.255.255.0 | –– | Estática |
-| Servidor (plataforma) | FastEthernet0 | `192.168.1.100` | `255.255.255.0` | `192.168.1.4` | Estática |
+| Broker - MQTT | FastEthernet0 | `192.168.1.102` | `255.255.255.0` | `192.168.1.4` | Estática |
 | PC Autoridades | FastEthernet0 | `192.168.1.101` | `255.255.255.0` | `192.168.1.4` | Estática |
 
 ## Criterios de asignación
@@ -29,9 +29,9 @@ Que la dirección del nodo cambie entre reinicios no afecta la operación, porqu
 
 ### Direcciones estáticas para la infraestructura 
 
-La plataforma, el equipo de las autoridades y ambas interfaces del núcleo de red llevan direcciones fijas. El caso de la plataforma es el que justifica esta decisión con más claridad: su dirección (`192.168.1.100`) está escrita en la configuración de cada nodo como destino del registro. Si cambiara, los tres nodos quedarían sin poder conectarse hasta ser reconfigurados individualmente.
+La plataforma, el equipo de las autoridades y ambas interfaces del núcleo de red llevan direcciones fijas. El broker, el equipo de las autoridades y ambas interfaces del núcleo de red llevan direcciones fijas. El caso del broker es el que justifica esta decisión con más claridad: su dirección (`192.168.1.102`) está escrita como constante en el código de los tres nodos y se introduce manualmente en el tablero al conectarse. Si cambiara, los cuatro clientes quedarían sin poder alcanzarlo hasta ser reconfigurados uno por uno.
 
-El mismo razonamiento aplica a la interfaz `192.168.1.4`, que figura como gateway predeterminado en la plataforma y en el equipo de las autoridades.
+El mismo razonamiento aplica a la interfaz `192.168.1.4`, que figura como gateway predeterminado en el broker y en el equipo de las autoridades. El caso de la plataforma es el que justifica esta decisión con más claridad: su dirección (`192.168.1.100`) está escrita en la configuración de cada nodo como destino del registro. Si cambiara, los tres nodos quedarían sin poder conectarse hasta ser reconfigurados individualmente.
 
 ### Por qué esos rangos
 
@@ -41,8 +41,6 @@ Se optó por rangos de clases distintas —`172.16.x.x` para campo, `192.168.x.x
 
 ## El gateway predeterminado
 
-Durante la implementación, la ausencia de gateway predeterminado en la plataforma impidió que los nodos completaran su registro, a pesar de que toda la configuración de direcciones y máscaras era correcta.
+Durante la implementación, la ausencia de gateway predeterminado impidió la comunicación entre los nodos y el servidor, a pesar de que toda la configuración de direcciones y máscaras era correcta.
 
-El motivo es directo: los nodos residen en `172.16.1.0/24` y la plataforma en `192.168.1.0/24`. Son redes distintas. Sin un gateway configurado, la plataforma recibía las solicitudes de registro pero no tenía ruta para responder hacia el segmento de campo, y el proceso quedaba incompleto. Configurar `192.168.1.4` —la interfaz backbone del núcleo de red, único dispositivo que conoce ambos segmentos— como gateway predeterminado de la plataforma resolvió el problema.
-
-Este caso ilustra un principio que conviene explicitar en la documentación del diseño: la conectividad entre segmentos no se resuelve solo con direccionamiento coherente, sino con rutas de retorno explícitas. Una configuración puede ser correcta en cada dispositivo por separado y aun así no permitir comunicación extremo a extremo.
+El motivo es directo: los nodos residen en 172.16.1.0/24 y el servidor en 192.168.1.0/24. Son redes distintas. Sin un gateway configurado, el servidor recibía las conexiones entrantes pero no tenía ruta para responder hacia el segmento de campo, y el intercambio quedaba incompleto.
