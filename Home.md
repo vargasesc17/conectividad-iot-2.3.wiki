@@ -58,7 +58,7 @@ Diseñar y validar el componente de conectividad de una red inalámbrica de sens
 
 7️⃣ [Uso de la IA](wiki/Uso-de-la-Inteligencia-Artificial)
 
-8️⃣ [Video de la Validación]
+8️⃣ [Video de la Validación](https://youtu.be/pJm2BbpNG3g?si=esWWqxapqX9epvv6)
 
 9️⃣ [Anexos](wiki/Anexos)
 
